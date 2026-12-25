@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Carpool listing prototype: control panel</title>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; color: #1c1b1a; }
+    h1 { font-size: 20px; } h2 { font-size: 16px; margin: 20px 0 6px; }
+    .cols { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+    .cols > section { flex: 1 1 340px; min-width: 300px; }
+    fieldset { border: 1px solid #ccc; border-radius: 8px; margin: 0 0 10px; }
+    legend { font-weight: 600; }
+    label { display: block; margin: 3px 0; }
+    input[type=text], input[type=time], select { font: inherit; padding: 4px; }
+    iframe { width: 375px; height: 720px; border: 1px solid #999; border-radius: 12px; background: #fff; }
+    pre { background: #f4f4f4; padding: 8px; border-radius: 6px; overflow: auto; margin: 4px 0 8px; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+    summary { cursor: pointer; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+    button { font: inherit; padding: 4px 10px; }
+    .warn { background: #fff6e0; border: 1px dashed #b36b00; padding: 8px; border-radius: 8px; }
+    code { background: #f4f4f4; padding: 1px 4px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Carpool listing prototype: control panel</h1>
+  <p class="warn">Team only, not part of the passenger page. Rides are made-up fixtures, events stay in this browser's localStorage and are sent nowhere. Two things do leave the browser: ride details loads its map from <code>unpkg.com</code> and <code>tile.openstreetmap.org</code>, and "Reservar por WhatsApp" opens <code>wa.me</code>. The passenger page is the Figma flow of <code>work/listing/design.md</code>; nothing on it is switchable.</p>
+
+  <div class="cols">
+    <section>
+      <form id="form">
+        <h2>Prototype controls</h2>
+        <fieldset><legend>Scenario</legend>
+          <select name="scenario"></select>
+          <p id="about"></p>
+        </fieldset>
+        <fieldset><legend>Clock (Bogotá time of day)</legend>
+          <input type="time" id="clock"> <button type="button" id="realclock">Use the real clock</button>
+          <p>Picking a scenario sets its clock. The page reads the clock at every tap without reloading: in "normal", open the 09:15 ride, set 09:20 here, then tap "Unirme": the page goes back to the feed, where the ride is gone (<code>closed_ride_tapped</code>, <code>departed</code>).</p>
+        </fieldset>
+        <fieldset><legend>Changes after the page loaded</legend>
+          <label>Seats left now, by ride id: <input type="text" id="seats" placeholder="n03=0,n04=1" size="18"></label>
+          <label><input type="checkbox" id="fail"> Block the next WhatsApp open once, as a popup blocker would (red snackbar with "Reintentar", no request recorded)</label>
+          <p>Ride ids are in <code>fixtures/rides.json</code>. <code>n03=0</code>, then "Unirme" or "Reservar por WhatsApp" on that ride: "Sin puestos" (Confirm 10) and <code>closed_ride_tapped</code> with <code>closed_reason: full</code>. <code>n02=1</code> with 2 seats picked, then "Reservar por WhatsApp": the "only 1 seat left" line (Confirm 9).</p>
+        </fieldset>
+        <fieldset><legend>WhatsApp</legend>
+          <label>WhatsApp number to open instead (this browser only): <input type="text" id="wa" inputmode="numeric" autocomplete="off" placeholder="country code and number, digits only" size="30"></label>
+          <p id="wastate"></p>
+          <p>"Reservar por WhatsApp" opens <code>wa.me</code> on the ride's driver with the message typed in. Fixture drivers have numbers that do not exist (<code>0000000001</code>…), so WhatsApp opens on nobody. A number set here is used for every ride instead, to try the real hand-off. It is kept only in this browser's localStorage (<code>proto.wa</code>): never in a repo file, an event or the page address. Reset does not clear it; empty the field to remove it. The page never learns the driver's answer, so there is nothing to simulate here.</p>
+        </fieldset>
+        <fieldset><legend>Rides source without a scenario (<code>config.js</code>)</legend>
+          <p id="source"></p>
+          <ul id="skipped"></ul>
+          <p>The preview on this panel always loads a fixture scenario. <a href="index.html?test=1" target="_blank" rel="noopener">Open the page on this source</a> (marked as a test visit).</p>
+        </fieldset>
+        <fieldset><legend>Entry link</legend>
+          <label>entry: <input type="text" name="entry" placeholder="banner" size="12"></label>
+          <label>passenger key (pk): <input type="text" name="pk" placeholder="made-up token" size="16"></label>
+          <label><input type="checkbox" name="test" value="1" checked> mark the visit as test (<code>is_test</code>)</label>
+        </fieldset>
+      </form>
+      <p><a id="link" target="_blank" rel="noopener">Open the page in a new tab</a> · <button id="reload">Reload the preview</button></p>
+      <pre id="url"></pre>
+    </section>
+
+    <section>
+      <h2>Passenger page, 375 wide</h2>
+      <iframe id="preview" title="Passenger page preview"></iframe>
+    </section>
+
+    <section>
+      <h2>Events on this device (<span id="count">0</span>), newest first</h2>
+      <p><button id="download">Download JSON</button> <button id="reset">Reset</button> (reset clears events, and with them the requests, the visitor id and the passenger key)</p>
+      <div id="log"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { events, reset } from './events.js';
+    import { RIDES_SHEET_ID, RIDES_SOURCE, sheetCsvUrl } from './config.js';
+    import { sheetData } from './logic.js';
+
+    const $ = (id) => document.getElementById(id);
+    const form = $('form'), preview = $('preview');
+    const fixture = await (await fetch('fixtures/rides.json')).json();
+
+    form.scenario.append(...Object.keys(fixture.scenarios).map((name) => new Option(name)));
+
+    // The panel remembers its own picks between visits.
+    const saved = JSON.parse(localStorage.getItem('proto.form') || '{}');
+    for (const [name, value] of Object.entries(saved)) {
+      const field = form.elements[name];
+      if (!field) continue;
+      if (field.type === 'checkbox') field.checked = value === '1';
+      else field.value = value;
+    }
+    if (!form.scenario.value) form.scenario.selectedIndex = 0; // a remembered scenario that no longer exists
+    $('clock').value = localStorage.getItem('proto.clock') || '';
+    $('seats').value = localStorage.getItem('proto.seats') || '';
+    $('fail').checked = localStorage.getItem('proto.fail') === '1';
+    $('wa').value = localStorage.getItem('proto.wa') || '';
+    // The page uses the number only if it is 8 to 15 digits; anything else falls back to the fixture's.
+    const showWa = () => { $('wastate').textContent = /^\d{8,15}$/.test($('wa').value) ? 'In use for every ride.' : $('wa').value ? 'Not used: 8 to 15 digits needed.' : 'Not set: the fixture numbers are used.'; };
+    showWa();
+
+    function apply() {
+      const state = Object.fromEntries(new FormData(form));
+      state.test = form.test.checked ? '1' : '';
+      localStorage.setItem('proto.form', JSON.stringify(state));
+      const params = new URLSearchParams();
+      for (const [name, value] of Object.entries(state)) if (value) params.set(name, value);
+      const url = 'index.html?' + params;
+      $('about').textContent = fixture.scenarios[form.scenario.value]?.about || 'The fixture fails to load: the load-error state (Figma\'s "connection lost" frame was not read; the layout is the empty state with provisional strings).';
+      $('url').textContent = url;
+      $('link').href = url;
+      preview.src = url;
+    }
+
+    function setStored(key, value) {
+      if (value) localStorage.setItem(key, value); else localStorage.removeItem(key);
+    }
+
+    form.addEventListener('change', (e) => {
+      if (e.target.name === 'scenario') {
+        $('clock').value = fixture.scenarios[form.scenario.value]?.clock || '';
+        setStored('proto.clock', $('clock').value);
+      }
+      // Clock, seats and the failure switch are read by the open page at the next tap: no reload.
+      if (e.target.id === 'clock') return setStored('proto.clock', $('clock').value);
+      if (e.target.id === 'seats') return setStored('proto.seats', $('seats').value.trim());
+      if (e.target.id === 'fail') return setStored('proto.fail', $('fail').checked ? '1' : '');
+      // No name on this field, so it never reaches the form state or the page address.
+      if (e.target.id === 'wa') {
+        $('wa').value = $('wa').value.replace(/\D/g, '');
+        setStored('proto.wa', $('wa').value);
+        return showWa();
+      }
+      apply();
+    });
+    $('realclock').onclick = () => { $('clock').value = ''; setStored('proto.clock', ''); };
+    $('reload').onclick = apply;
+
+    function showLog() {
+      const list = events();
+      $('count').textContent = list.length;
+      $('fail').checked = localStorage.getItem('proto.fail') === '1';
+      $('log').replaceChildren(...list.reverse().map((e) => {
+        const row = document.createElement('details');
+        const head = document.createElement('summary');
+        head.textContent = `${e.event_time.slice(11, 19)}Z  ${e.event}  ${e.ride_id || e.direction_shown || ''}  [${e.booking_mode} · ${e.page_version}]`;
+        const body = document.createElement('pre');
+        body.textContent = JSON.stringify(e, null, 2);
+        row.append(head, body);
+        return row;
+      }));
+    }
+
+    // Fires when the page (the preview or another tab) writes to localStorage.
+    addEventListener('storage', showLog);
+
+    $('download').onclick = () => {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(events(), null, 2)], { type: 'application/json' }));
+      link.download = 'carpool-proto-events.json';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    };
+    $('reset').onclick = () => {
+      reset();
+      showLog();
+      apply();
+    };
+
+    // The rows the passenger page would leave out of the snapshot or the sheet, with the reason for each. Never shown to a passenger.
+    async function showSource() {
+      if (RIDES_SOURCE !== 'snapshot' && RIDES_SOURCE !== 'sheet') return void ($('source').textContent = `${RIDES_SOURCE}: no sheet rows are read.`);
+      try {
+        if (RIDES_SOURCE === 'sheet' && !RIDES_SHEET_ID) throw new Error('RIDES_SHEET_ID is empty');
+        const csv = async (tab) => {
+          const res = await fetch(RIDES_SOURCE === 'snapshot' ? `fixtures/sheet-${tab}.csv` : sheetCsvUrl(RIDES_SHEET_ID, tab), { cache: 'no-store' });
+          const text = await res.text();
+          if (!res.ok || text.trimStart().startsWith('<')) throw new Error(`the ${tab} tab is not readable`);
+          return text;
+        };
+        const { rides, skipped } = sheetData(await csv('rides'), await csv('points'));
+        $('source').textContent = `${RIDES_SOURCE}: ${rides.length} ride row(s) read, ${skipped.length} skipped.`;
+        $('skipped').replaceChildren(...skipped.map((s) => {
+          const item = document.createElement('li');
+          item.textContent = `row ${s.row} (ride_id "${s.ride_id}"): ${s.reason}`;
+          return item;
+        }));
+      } catch (error) {
+        $('source').textContent = `${RIDES_SOURCE}: not loaded (${error.message}). The passenger page shows the load error.`;
+      }
+    }
+    showSource();
+
+    if (!saved.scenario) {
+      $('clock').value = fixture.scenarios[form.scenario.value].clock;
+      setStored('proto.clock', $('clock').value);
+    }
+    apply();
+    showLog();
+  </script>
+</body>
+</html>

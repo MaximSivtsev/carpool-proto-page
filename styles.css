@@ -1,0 +1,201 @@
+/* Figma "Carpool 2.0 | MVP Concept", tokens from work/listing/design.md section 2. A phone screen, 360 to 375 wide; no desktop layout. */
+:root {
+  /* Colour */
+  --bg-base-grey: #F2F1EB;      /* Background/BaseGrey */
+  --bg-primary: #FFFFFF;        /* Background/Primary, Background/AlwaysLight */
+  --bg-secondary: #E0DED5;      /* Background/Secondary */
+  --bg-brand: #C1F11D;          /* Background/Brand */
+  --bg-inverse: #1C1C1C;        /* Background/InversePrimary */
+  --surface-selected: #ECEBE5;  /* Surface/OnWhite, as read on the selected seat chip */
+  --surface: #F2F1EB;           /* Surface/OnWhite, as read on the comment area and the secondary button */
+  --text: #181818;              /* TextAndIcon/Primary, TextAndIcon/AlwaysDark */
+  --text-title: #141414;        /* Text and Icon/Primary (older token: screen title, chat icon) */
+  --text-secondary: #6C6C6C;    /* TextAndIcon/Secondary */
+  --info-light: #F0EBFF;        /* Information/Light/WindLight */
+  --info: #7B5CF0;              /* Information/Medium/WindMedium: hex not read, taken by eye from the screenshot */
+  --error: #FE003B;             /* TextAndIcon/Error, Accent/Red 2 */
+  --warning: #FFC13C;           /* Extensions/Text and Icon/Warning */
+  --border-active: #191817;     /* Border/Active */
+  --border-light: #E0DED5;      /* unselected seat chip border: not read, by eye */
+  --border-transparent: rgba(0, 0, 0, .08); /* Border/Transparent: opacity not read */
+  --map: #EEF0F3;               /* the map's base colour, by eye: shown until the map loads, and if it does not */
+  /* Radius */
+  --r-card: 20px; --r-block: 28px; --r-pill: 96px; --r-chip: 40px;
+  /* Shadow */
+  --elevation-m: 0 4px 16px rgba(50, 57, 65, .12); /* Elevation/M, #323941: opacity not read */
+  /* Type. PP Agrandir and Suisse Intl are not in the repo and are not fetched: they apply only where installed. */
+  --font-heading: "PP Agrandir", "Suisse Intl", system-ui, -apple-system, Roboto, sans-serif;
+  --font: "Suisse Intl", system-ui, -apple-system, Roboto, sans-serif;
+  --h2: 700 24px/28px var(--font-heading);  /* Heading/Heading 2 */
+  --h3: 700 20px/28px var(--font);          /* Heading/Heading 3 */
+  --h4: 600 17px/20px var(--font);          /* Heading/Heading 4 */
+  --t16: 600 16px/22px var(--font);         /* Text/16 SemiBold */
+  --body: 400 16px/20px var(--font);        /* Body/Main Body (450 Book in Figma) */
+  --compact: 400 14px/16px var(--font);     /* Body/Compact Body */
+  --chip: 600 12px/16px var(--font);        /* AltTag label */
+  --col: min(100vw, 375px);
+  --safe: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg-secondary); color: var(--text); font: var(--body); -webkit-text-size-adjust: 100%; }
+#app { position: relative; width: var(--col); min-height: 100dvh; margin: 0 auto; background: var(--bg-base-grey); padding-bottom: calc(16px + var(--safe)); overflow-x: clip; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+small { display: block; font: var(--compact); color: var(--text-secondary); }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--border-active); outline-offset: 2px; }
+.icon { display: inline-flex; flex: none; }
+.icon svg { display: block; }
+/* Pinned to the phone column, also on a wide window */
+.pinned { position: fixed; left: 50%; transform: translateX(-50%); width: var(--col); z-index: 2; }
+
+/* Feed header and filter field */
+.top { background: var(--bg-primary); border-radius: 0 0 var(--r-block) var(--r-block); padding: 0 8px 8px; }
+.bar { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px; color: var(--text-title); }
+.bar h1 { font: var(--t16); }
+.bar h1:only-child { margin: 0 auto; } /* the feed's title, alone in the bar, stays centred */
+.bar .icon { width: 24px; }
+.field { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 60px; padding: 10px 16px; border-radius: var(--r-card); background: var(--bg-base-grey); }
+.field.row { flex-direction: row; justify-content: flex-start; align-items: center; gap: 16px; margin-top: 4px; }
+.field.row > div { display: flex; flex-direction: column; gap: 2px; }
+.letter { width: 24px; height: 24px; border-radius: 8px; color: #fff; font: 700 12px/24px var(--font); text-align: center; }
+.letter.a { background: #3B5BFF; } /* by eye */
+.letter.b { background: #0A9B4B; } /* by eye */
+
+/* Day header and ride card */
+.day { font: var(--h4); margin: 24px 16px 12px; }
+.day span { color: var(--text-secondary); }
+.card { display: block; margin: 0 8px 8px; padding: 8px; border-radius: var(--r-card); background: var(--bg-primary); }
+.sent { margin: 0 8px 8px; border-radius: var(--r-card); background: var(--bg-secondary); }
+.sent .card { margin: 0; }
+.strip { display: flex; align-items: center; gap: 4px; height: 32px; padding: 4px 12px; font: var(--compact); color: var(--text-secondary); }
+.chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 6px; border-radius: var(--r-chip); background: var(--info-light); color: var(--info); font: var(--chip); text-transform: uppercase; white-space: nowrap; }
+.time { font: var(--h2); margin: 8px 4px 0; }
+.price { margin: 2px 4px 0; }
+.points { margin: 14px 4px 0; }
+.point { display: flex; gap: 12px; padding: 0 8px 12px; position: relative; }
+.point > div { flex: 1; min-width: 0; }
+.point small { margin-top: 1px; }
+.point.line::before { content: ""; position: absolute; left: 19.5px; top: 24px; bottom: 0; width: 1px; background: var(--bg-secondary); }
+.card .point { padding: 0 4px 10px; gap: 10px; }
+.card .point.line::before { left: 15.5px; top: 22px; bottom: 2px; }
+.card .point .icon svg { width: 20px; height: 20px; margin: 0 2px; }
+.driver { display: flex; align-items: center; gap: 12px; }
+.driver > div { flex: 1; min-width: 0; }
+.driver .icon { vertical-align: -2px; }
+.card .driver small { font: var(--body); display: inline; }
+.card .driver > div > small { display: block; }
+.avatar { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--surface-selected); color: #B9B7AE; }
+.avatar .badge { position: absolute; right: -4px; bottom: -4px; }
+.avatar.plain .badge { display: none; }
+.bubble { margin-top: 8px; padding: 8px 12px; border-radius: 4px 16px 16px 16px; background: var(--bg-base-grey); }
+
+/* Empty state */
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 120px 40px 0; }
+.tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--bg-primary); }
+.empty h2 { font: var(--h4); margin-top: 16px; }
+.empty p { margin-top: 4px; }
+.empty .btn { margin-top: 16px; }
+
+/* Buttons */
+.btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 12px; border-radius: var(--r-card); color: var(--text); }
+.btn b { font: var(--h4); }
+.btn small { color: inherit; }
+.btn.primary { background: var(--bg-brand); }
+.btn.small { width: auto; min-height: 40px; padding: 0 12px; background: var(--bg-primary); }
+.btn.small b { font: var(--t16); }
+.dock { bottom: 0; padding: 12px 12px calc(12px + var(--safe)); background: var(--bg-primary); border-radius: var(--r-block) var(--r-block) 0 0; }
+
+/* Filters */
+.suggest { margin-top: 12px; padding: 12px 8px 96px; min-height: calc(100dvh - 344px); background: var(--bg-primary); border-radius: var(--r-block) var(--r-block) 0 0; }
+.suggest button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; text-align: left; }
+.suggest .tile { background: var(--bg-base-grey); }
+#app:has(.suggest) { padding-bottom: 0; }
+
+/* Ride details: map area, then sheet blocks that scroll over it */
+.map { top: 0; height: 420px; z-index: 0; background: var(--map); }
+/* Leaflet (loaded from the CDN by app.js) draws in .tiles; without it the area stays flat */
+.tiles { position: absolute; inset: 0; background: var(--map); font: inherit; }
+.map .leaflet-bottom { bottom: 36px; } /* the sheet covers the map's last 36px; the attribution must stay readable */
+.map .leaflet-control-attribution { font: 10px/14px var(--font); }
+.mapbtn { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; border-radius: 16px; background: var(--bg-primary); box-shadow: var(--elevation-m); }
+.mapbtn.back { top: 16px; left: calc(50% - var(--col) / 2 + 12px); transform: none; width: 56px; height: 56px; border-radius: 20px; }
+.mapbtn.locate { position: absolute; right: 12px; top: 268px; z-index: 1001; } /* above Leaflet's panes and controls */
+.mapbtn.route { position: absolute; right: 12px; top: 324px; z-index: 1001; padding: 0 12px 0 4px; }
+.mapbtn .tile { background: var(--bg-base-grey); }
+.pin { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.pin .label { padding: 6px 12px; border-radius: 12px; background: var(--bg-primary); font: var(--compact); color: var(--text); white-space: nowrap; box-shadow: var(--elevation-m); }
+.pin .label small { font-size: 12px; }
+/* on the map the pin hangs from the pickup point: the centre of its dot is the point */
+.pin.onmap { top: auto; left: 0; bottom: 5px; }
+.marker.end { position: absolute; left: -20px; top: -20px; }
+.marker { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--bg-inverse); color: #fff; }
+.pin .marker { margin-top: 8px; }
+.pin i { width: 2px; height: 12px; background: var(--bg-inverse); }
+.pin i::after { content: ""; display: block; width: 10px; height: 10px; margin: 12px 0 0 -4px; border-radius: 50%; border: 3px solid var(--bg-inverse); background: #fff; box-sizing: border-box; }
+.blocks { position: relative; z-index: 1; margin-top: 384px; display: flex; flex-direction: column; gap: 4px; background: var(--bg-base-grey); border-radius: var(--r-block) var(--r-block) 0 0; min-height: calc(100dvh - 384px); }
+/* flow-root: without it the sheet's top margin collapses through #app and adds a screen of empty scroll under the sheet */
+#app:has(.blocks) { padding-bottom: 0; display: flow-root; }
+/* the white block the docked button sits in */
+.blocks.docked::after { content: ""; flex: 1; min-height: calc(80px + var(--safe)); background: var(--bg-primary); border-radius: var(--r-block) var(--r-block) 0 0; }
+.grabber { position: absolute; left: 50%; top: 6px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--bg-secondary); z-index: 1; }
+.block { padding: 16px; border-radius: var(--r-block); background: var(--bg-primary); }
+.block h2 { font: var(--h2); margin: 4px 4px 12px; }
+.block h3 { font: var(--h3); margin: 0 4px 12px; }
+.block .chip { margin-bottom: 4px; }
+.block .points { margin: 0; }
+.block .point:last-child, .block .points:last-child .point:last-child { padding-bottom: 0; }
+.block .points + .point { padding-top: 16px; }
+.block .point + .point { padding-top: 8px; }
+.block .driver b { font: var(--h4); }
+.blocks > .strip { margin: 16px 8px -4px; } /* "Enviaste una solicitud", below the grabber */
+/* "¿Pudiste reservar tu puesto?" in the strip's place: a draft, not in Figma */
+.ask { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; padding: 12px 12px 12px 16px; border-radius: var(--r-block); background: var(--bg-primary); font: var(--h4); }
+.ask span { flex: 1; }
+.ask .btn.small { min-width: 56px; background: var(--bg-base-grey); }
+
+/* Sheet: "Confirm details" */
+dialog { position: fixed; inset: auto 0 0 0; width: var(--col); max-width: none; max-height: 96dvh; margin: 0 auto; padding: 0; border: 0; overflow: auto; color: var(--text); background: var(--bg-base-grey); border-radius: var(--r-block) var(--r-block) 0 0; }
+dialog[open] { display: flex; flex-direction: column; gap: 4px; }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+dialog .block { padding: 8px; }
+dialog .block:last-child { border-radius: var(--r-block) var(--r-block) 0 0; padding-bottom: calc(24px + var(--safe)); }
+.sheethead { position: relative; display: grid; place-items: center; height: 48px; }
+.sheethead h2 { font: var(--h4); margin: 0; }
+.sheethead button { position: absolute; right: 8px; top: 12px; }
+.pad { padding: 4px 12px 12px; }
+dialog h3.pad { font: var(--h4); margin: 0; padding: 12px 12px 12px; }
+.pad small { margin-top: 2px; }
+.seats { display: flex; gap: 4px; padding-bottom: 0; }
+.seats button { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 64px; height: 48px; padding: 0 12px; border-radius: var(--r-pill); border: 2px solid var(--border-light); background: var(--bg-primary); }
+.seats button[aria-pressed=true] { background: var(--surface-selected); border-color: var(--border-active); }
+.note { display: flex; gap: 6px; padding: 8px 12px 4px; font: var(--compact); }
+.note[hidden] { display: none; }
+.note.warning { color: var(--warning); }
+.note.error { color: var(--error); }
+textarea { display: block; width: 100%; height: 112px; padding: 16px; border: 1px solid transparent; border-radius: var(--r-card); background: var(--surface); font: var(--body); color: var(--text); resize: none; }
+textarea::placeholder { color: var(--text-secondary); opacity: 1; }
+textarea.error { border-color: var(--error); }
+textarea:focus-visible { outline-offset: 0; }
+.send { position: relative; margin: 16px 4px 0; }
+
+/* Snackbar 3.0 */
+.snack { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; border-radius: var(--r-card); background: var(--bg-inverse); color: #fff; font: var(--compact); }
+.snack[hidden] { display: none; }
+.snack > span:not(.icon) { flex: 1; }
+.snack.negative { position: absolute; inset: 0; background: var(--error); }
+.snack button { font: var(--h4); font-size: 14px; color: #fff; padding: 8px 0; }
+
+/* Filters: the When row opens the "Departure date" sheet, Figma 3627:253465. */
+.field.row.when { padding: 0; justify-content: space-between; }
+.field.row.when .open { display: flex; align-items: center; gap: 16px; flex: 1; min-height: 60px; padding: 10px 16px; text-align: left; }
+.field.row.when .open > div { display: flex; flex-direction: column; gap: 2px; }
+.field.row.when .clear { display: grid; place-items: center; width: 20px; height: 20px; margin-right: 16px; border-radius: 50%; background: var(--text-secondary, #6C6C6C); color: #fff; }
+.reasons .field { width: 100%; text-align: left; font: var(--body); color: var(--text); }
+.reasons .sheethead h2 { padding: 0 40px; text-align: center; }
+dialog:has(.date) { background: var(--bg-primary); }
+dialog .block.date { padding: 0 8px calc(24px + var(--safe)); }
+.wheel { display: flex; flex-direction: column; height: 180px; margin-bottom: 12px; }
+.wheel button { height: 60px; border-radius: 96px; font: 450 20px/28px var(--font); color: #6C6C6C; }
+.wheel button.mid { background: var(--bg-base-grey); color: #181818; }
+dialog:has(.date)::backdrop { background: rgba(0, 0, 0, .75); }

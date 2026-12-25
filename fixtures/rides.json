@@ -1,0 +1,72 @@
+{
+  "_note": "Made-up data for the prototype. Drivers are labels; ratings, ride counts and comments are invented to fill what Figma draws; points are placeholder landmarks with approximate public coordinates, prices are placeholders. 'driver_whatsapp' is eight zeros and a two-digit index, no real number. 'day' is 0 for today and 1 for tomorrow (Bogotá time). 'clock' is the Bogotá time proto.html sets when the scenario is picked.",
+  "points": [
+    { "point_id": "p1", "lat": 4.6541, "lng": -74.1166, "name": "Terminal de Transporte Bogotá", "city": "Bogotá" },
+    { "point_id": "p2", "lat": 4.5316, "lng": -74.1195, "name": "Portal Usme, Av. Caracas con Calle 76 Sur", "city": "Bogotá" },
+    { "point_id": "p3", "lat": 4.1309, "lng": -73.6098, "name": "Terminal de Transportes Villavicencio", "city": "Villavicencio" },
+    { "point_id": "p4", "lat": 4.1262, "lng": -73.6392, "name": "Parque Los Fundadores, Anillo Vial", "city": "Villavicencio" }
+  ],
+  "scenarios": {
+    "normal": {
+      "about": "Rides both ways; the feed opens on rides from Bogotá. One is full and is left out of the feed. Open the 09:15 ride, move the clock to 09:20 and tap Join: the ride has departed and is no longer bookable.",
+      "clock": "08:00",
+      "rides": [
+        { "ride_id": "n01", "direction": "bog_vil", "day": 0, "departure": "08:40", "pickup_point_id": "p1", "dropoff_point_id": "p3", "price_per_seat": 48000, "seats_left": 2, "status": "open", "car": "Renault Logan 2023", "driver_label": "Conductor A", "driver_whatsapp": "0000000001", "seats_total": 4, "driver_rating": 4.9, "driver_ratings": 257, "driver_rides": 2354, "comment": "Llevo paquetes, carro limpio, aire acondicionado" },
+        { "ride_id": "n02", "direction": "bog_vil", "day": 0, "departure": "09:15", "pickup_point_id": "p2", "dropoff_point_id": "p4", "price_per_seat": 45000, "seats_left": 3, "status": "open", "car": "Chevrolet Onix 2022", "driver_label": "Conductor B", "driver_whatsapp": "0000000002", "seats_total": 4, "driver_rating": 4.8, "driver_ratings": 112, "driver_rides": 640, "comment": "Salgo puntual, una maleta por persona" },
+        { "ride_id": "n03", "direction": "bog_vil", "day": 0, "departure": "10:00", "pickup_point_id": "p1", "dropoff_point_id": "p3", "price_per_seat": 48000, "seats_left": 2, "status": "open", "car": "Kia Picanto 2021", "driver_label": "Conductor C", "driver_whatsapp": "0000000003", "seats_total": 4, "driver_rating": 4.7, "driver_ratings": 58, "driver_rides": 203, "comment": "" },
+        { "ride_id": "n04", "direction": "bog_vil", "day": 0, "departure": "11:30", "pickup_point_id": "p2", "dropoff_point_id": "p3", "price_per_seat": 46000, "seats_left": 1, "status": "open", "car": "Mazda 2 2020", "driver_label": "Conductor D", "driver_whatsapp": "0000000004", "seats_total": 4, "driver_rating": 5, "driver_ratings": 31, "driver_rides": 96, "comment": "Aire acondicionado, sin paradas largas" },
+        { "ride_id": "n05", "direction": "bog_vil", "day": 0, "departure": "14:00", "pickup_point_id": "p1", "dropoff_point_id": "p4", "price_per_seat": 48000, "seats_left": 0, "status": "open", "car": "Renault Logan 2023", "driver_label": "Conductor A", "driver_whatsapp": "0000000001", "seats_total": 4, "driver_rating": 4.9, "driver_ratings": 257, "driver_rides": 2354, "comment": "Llevo paquetes, carro limpio, aire acondicionado" },
+        { "ride_id": "n06", "direction": "bog_vil", "day": 0, "departure": "17:30", "pickup_point_id": "p1", "dropoff_point_id": "p3", "price_per_seat": 50000, "seats_left": 3, "status": "open", "car": "Chevrolet Onix 2022", "driver_label": "Conductor B", "driver_whatsapp": "0000000002", "seats_total": 4, "driver_rating": 4.8, "driver_ratings": 112, "driver_rides": 640, "comment": "Salgo puntual, una maleta por persona" },
+        { "ride_id": "n07", "direction": "bog_vil", "day": 1, "departure": "06:00", "pickup_point_id": "p1", "dropoff_point_id": "p3", "price_per_seat": 48000, "seats_left": 4, "status": "open", "car": "Kia Picanto 2021", "driver_label": "Conductor C", "driver_whatsapp": "0000000003", "seats_total": 4, "driver_rating": 4.7, "driver_ratings": 58, "driver_rides": 203, "comment": "" },
+        { "ride_id": "n08", "direction": "bog_vil", "day": 1, "departure": "09:00", "pickup_point_id": "p2", "dropoff_point_id": "p4", "price_per_seat": 45000, "seats_left": 2, "status": "open", "car": "Mazda 2 2020", "driver_label": "Conductor D", "driver_whatsapp": "0000000004", "seats_total": 4, "driver_rating": 5, "driver_ratings": 31, "driver_rides": 96, "comment": "Aire acondicionado, sin paradas largas" },
+        { "ride_id": "n09", "direction": "bog_vil", "day": 1, "departure": "15:00", "pickup_point_id": "p1", "dropoff_point_id": "p3", "price_per_seat": 48000, "seats_left": 3, "status": "open", "car": "Renault Logan 2023", "driver_label": "Conductor A", "driver_whatsapp": "0000000001", "seats_total": 4, "driver_rating": 4.9, "driver_ratings": 257, "driver_rides": 2354, "comment": "Llevo paquetes, carro limpio, aire acondicionado" },
+        { "ride_id": "n10", "direction": "vil_bog", "day": 0, "departure": "12:00", "pickup_point_id": "p3", "dropoff_point_id": "p1", "price_per_seat": 48000, "seats_left": 2, "status": "open", "car": "Chevrolet Onix 2022", "driver_label": "Conductor B", "driver_whatsapp": "0000000002", "seats_total": 4, "driver_rating": 4.8, "driver_ratings": 112, "driver_rides": 640, "comment": "Salgo puntual, una maleta por persona" },
+        { "ride_id": "n11", "direction": "vil_bog", "day": 0, "departure": "16:00", "pickup_point_id": "p4", "dropoff_point_id": "p2", "price_per_seat": 46000, "seats_left": 0, "status": "open", "car": "Kia Picanto 2021", "driver_label": "Conductor C", "driver_whatsapp": "0000000003", "seats_total": 4, "driver_rating": 4.7, "driver_ratings": 58, "driver_rides": 203, "comment": "" },
+        { "ride_id": "n12", "direction": "vil_bog", "day": 1, "departure": "07:00", "pickup_point_id": "p3", "dropoff_point_id": "p1", "price_per_seat": 48000, "seats_left": 3, "status": "open", "car": "Mazda 2 2020", "driver_label": "Conductor D", "driver_whatsapp": "0000000004", "seats_total": 4, "driver_rating": 5, "driver_ratings": 31, "driver_rides": 96, "comment": "Aire acondicionado, sin paradas largas" }
+      ]
+    },
+    "empty_one_way": {
+      "about": "No rides from Bogotá, seats the other way: the feed opens on the Figma empty state; Filters → Villavicencio → Bogotá shows rides.",
+      "clock": "08:00",
+      "rides": [
+        { "ride_id": "o01", "direction": "vil_bog", "day": 0, "departure": "12:00", "pickup_point_id": "p3", "dropoff_point_id": "p1", "price_per_seat": 48000, "seats_left": 2, "status": "open", "car": "Kia Picanto 2021", "driver_label": "Conductor C", "driver_whatsapp": "0000000003", "seats_total": 4, "driver_rating": 4.7, "driver_ratings": 58, "driver_rides": 203, "comment": "" },
+        { "ride_id": "o02", "direction": "vil_bog", "day": 1, "departure": "07:00", "pickup_point_id": "p4", "dropoff_point_id": "p2", "price_per_seat": 46000, "seats_left": 3, "status": "open", "car": "Mazda 2 2020", "driver_label": "Conductor D", "driver_whatsapp": "0000000004", "seats_total": 4, "driver_rating": 5, "driver_ratings": 31, "driver_rides": 96, "comment": "Aire acondicionado, sin paradas largas" }
+      ]
+    },
+    "nothing_to_book": {
+      "about": "Rides exist and none can be booked (all full): the Figma empty state.",
+      "clock": "08:00",
+      "rides": [
+        { "ride_id": "b01", "direction": "bog_vil", "day": 0, "departure": "08:30", "pickup_point_id": "p1", "dropoff_point_id": "p3", "price_per_seat": 48000, "seats_left": 0, "status": "open", "car": "Renault Logan 2023", "driver_label": "Conductor A", "driver_whatsapp": "0000000001", "seats_total": 4, "driver_rating": 4.9, "driver_ratings": 257, "driver_rides": 2354, "comment": "Llevo paquetes, carro limpio, aire acondicionado" },
+        { "ride_id": "b02", "direction": "bog_vil", "day": 0, "departure": "11:00", "pickup_point_id": "p2", "dropoff_point_id": "p4", "price_per_seat": 45000, "seats_left": 0, "status": "open", "car": "Chevrolet Onix 2022", "driver_label": "Conductor B", "driver_whatsapp": "0000000002", "seats_total": 4, "driver_rating": 4.8, "driver_ratings": 112, "driver_rides": 640, "comment": "Salgo puntual, una maleta por persona" },
+        { "ride_id": "b03", "direction": "bog_vil", "day": 1, "departure": "09:00", "pickup_point_id": "p1", "dropoff_point_id": "p3", "price_per_seat": 48000, "seats_left": 0, "status": "open", "car": "Kia Picanto 2021", "driver_label": "Conductor C", "driver_whatsapp": "0000000003", "seats_total": 4, "driver_rating": 4.7, "driver_ratings": 58, "driver_rides": 203, "comment": "" },
+        { "ride_id": "b04", "direction": "vil_bog", "day": 0, "departure": "13:00", "pickup_point_id": "p3", "dropoff_point_id": "p1", "price_per_seat": 48000, "seats_left": 0, "status": "open", "car": "Mazda 2 2020", "driver_label": "Conductor D", "driver_whatsapp": "0000000004", "seats_total": 4, "driver_rating": 5, "driver_ratings": 31, "driver_rides": 96, "comment": "Aire acondicionado, sin paradas largas" }
+      ]
+    },
+    "empty": {
+      "about": "No rides in either direction: the Figma empty state.",
+      "clock": "08:00",
+      "rides": []
+    },
+    "today_departed": {
+      "about": "Today's rides from Bogotá have departed and are left out; tomorrow has seats.",
+      "clock": "10:30",
+      "rides": [
+        { "ride_id": "u01", "direction": "bog_vil", "day": 0, "departure": "10:00", "pickup_point_id": "p1", "dropoff_point_id": "p3", "price_per_seat": 48000, "seats_left": 2, "status": "open", "car": "Renault Logan 2023", "driver_label": "Conductor A", "driver_whatsapp": "0000000001", "seats_total": 4, "driver_rating": 4.9, "driver_ratings": 257, "driver_rides": 2354, "comment": "Llevo paquetes, carro limpio, aire acondicionado" },
+        { "ride_id": "u02", "direction": "bog_vil", "day": 0, "departure": "10:15", "pickup_point_id": "p2", "dropoff_point_id": "p4", "price_per_seat": 45000, "seats_left": 1, "status": "open", "car": "Chevrolet Onix 2022", "driver_label": "Conductor B", "driver_whatsapp": "0000000002", "seats_total": 4, "driver_rating": 4.8, "driver_ratings": 112, "driver_rides": 640, "comment": "Salgo puntual, una maleta por persona" },
+        { "ride_id": "u03", "direction": "bog_vil", "day": 1, "departure": "08:00", "pickup_point_id": "p1", "dropoff_point_id": "p3", "price_per_seat": 48000, "seats_left": 3, "status": "open", "car": "Kia Picanto 2021", "driver_label": "Conductor C", "driver_whatsapp": "0000000003", "seats_total": 4, "driver_rating": 4.7, "driver_ratings": 58, "driver_rides": 203, "comment": "" },
+        { "ride_id": "u04", "direction": "bog_vil", "day": 1, "departure": "14:00", "pickup_point_id": "p2", "dropoff_point_id": "p3", "price_per_seat": 46000, "seats_left": 2, "status": "open", "car": "Mazda 2 2020", "driver_label": "Conductor D", "driver_whatsapp": "0000000004", "seats_total": 4, "driver_rating": 5, "driver_ratings": 31, "driver_rides": 96, "comment": "Aire acondicionado, sin paradas largas" },
+        { "ride_id": "u05", "direction": "vil_bog", "day": 0, "departure": "15:00", "pickup_point_id": "p3", "dropoff_point_id": "p1", "price_per_seat": 48000, "seats_left": 2, "status": "open", "car": "Renault Logan 2023", "driver_label": "Conductor A", "driver_whatsapp": "0000000001", "seats_total": 4, "driver_rating": 4.9, "driver_ratings": 257, "driver_rides": 2354, "comment": "Llevo paquetes, carro limpio, aire acondicionado" }
+      ]
+    },
+    "no_rides_today": {
+      "about": "No rides today, seats tomorrow: only the tomorrow day header (its string is not in the Figma frames read; design.md has it to confirm).",
+      "clock": "08:00",
+      "rides": [
+        { "ride_id": "d01", "direction": "bog_vil", "day": 1, "departure": "09:00", "pickup_point_id": "p1", "dropoff_point_id": "p3", "price_per_seat": 48000, "seats_left": 2, "status": "open", "car": "Renault Logan 2023", "driver_label": "Conductor A", "driver_whatsapp": "0000000001", "seats_total": 4, "driver_rating": 4.9, "driver_ratings": 257, "driver_rides": 2354, "comment": "Llevo paquetes, carro limpio, aire acondicionado" },
+        { "ride_id": "d02", "direction": "bog_vil", "day": 1, "departure": "13:00", "pickup_point_id": "p2", "dropoff_point_id": "p4", "price_per_seat": 45000, "seats_left": 1, "status": "open", "car": "Chevrolet Onix 2022", "driver_label": "Conductor B", "driver_whatsapp": "0000000002", "seats_total": 4, "driver_rating": 4.8, "driver_ratings": 112, "driver_rides": 640, "comment": "Salgo puntual, una maleta por persona" }
+      ]
+    },
+    "load_error": null
+  }
+}
