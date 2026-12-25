@@ -138,6 +138,15 @@ export const asksWhy = ({ rideId, full, requested, joined, asked }) =>
 // The address that opens WhatsApp on a number with the message typed in. Digits only: anything else in the number is dropped.
 export const waLink = (number, text) => `https://wa.me/${String(number).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 
+// An iPhone page shown inside another app: no "Safari/" in the user agent, which Safari, Chrome and Firefox all carry.
+// The inDrive app sends its own user agent with no "iPhone" in it, so the platform is read too.
+// Such a view has no tabs: a link opened "in a new tab" replaces the page, and the only way out is to close the view.
+export const inAppIOS = (ua, platform = '') => /iPhone|iPad|iPod/.test(`${platform} ${ua}`) && !/Safari\//.test(ua);
+
+// The same chat as waLink, addressed to the WhatsApp app itself. The inDrive iOS view hands this scheme to the phone
+// (WhatsApp, or its App Store page when it is not installed) and keeps the page it came from.
+export const waAppLink = (number, text) => `whatsapp://send?phone=${String(number).replace(/\D/g, '')}&text=${encodeURIComponent(text)}`;
+
 const longDate = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Bogota' });
 
 // The message typed into WhatsApp (design.md section 4): the date written out, "martes 22 de diciembre"; the hour without a

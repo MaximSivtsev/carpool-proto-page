@@ -393,6 +393,20 @@ function openDate(current, apply) {
 // The number WhatsApp opens on: the ride's driver, unless the team panel set the tester's own.
 const waNumber = (ride) => waOverride() ?? ride.driver_whatsapp;
 
+// Inside another app on an iPhone (the inDrive view) there are no tabs: wa.me would replace this page with no way back.
+// So the chat is handed straight to the WhatsApp app, and this page stays. If nothing took it in 1.5 s, wa.me opens here as before.
+function openOutside(appLink, link) {
+  let left = false;
+  const gone = () => { left = left || document.hidden; };
+  document.addEventListener('visibilitychange', gone);
+  setTimeout(() => {
+    document.removeEventListener('visibilitychange', gone);
+    if (!left) location.href = link;
+  }, 1500);
+  location.href = appLink;
+  return {};
+}
+
 function openConfirm(ride) {
   let chips = L.seatChips(seatsNow(ride));
   let seats = L.preselect(filter.seats, seatsNow(ride));
@@ -421,7 +435,10 @@ function openConfirm(ride) {
     const [origen, destino] = CITY[ride.direction];
     const text = L.waMessage({ seats, origen, destino, departs_at: ride.departs_at, price_per_seat: ride.price_per_seat, comment: comment.value });
     // Opened inside the tap, so a popup blocker lets it through. The team panel can make the next one fail once, as a blocker would.
-    const opened = failOnce() ? null : window.open(L.waLink(waNumber(ride), text), '_blank');
+    const link = L.waLink(waNumber(ride), text);
+    const opened = failOnce() ? null
+      : L.inAppIOS(navigator.userAgent, navigator.platform) ? openOutside(L.waAppLink(waNumber(ride), text), link)
+      : window.open(link, '_blank');
     failed = !opened;
     if (failed) return paint(); // WhatsApp did not open: no request is recorded
     // Intent to contact: the page cannot see whether the message was sent, answered, or the ride taken.
