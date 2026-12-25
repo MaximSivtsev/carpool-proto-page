@@ -147,6 +147,13 @@ export const inAppIOS = (ua, platform = '') => /iPhone|iPad|iPod/.test(`${platfo
 // (WhatsApp, or its App Store page when it is not installed) and keeps the page it came from.
 export const waAppLink = (number, text) => `whatsapp://send?phone=${String(number).replace(/\D/g, '')}&text=${encodeURIComponent(text)}`;
 
+// An Android page shown inside another app: the system web view marks its user agent with "; wv)".
+export const inAppAndroid = (ua) => /Android/.test(ua) && /; wv\)/.test(ua);
+
+// The inDrive Android view loads wa.me over the page, as any other https address. An address with "browser=true" in it
+// is the one it hands to the phone instead: WhatsApp when installed, else the browser. WhatsApp ignores the extra parameter.
+export const outsideLink = (link) => `${link}&browser=true`;
+
 const longDate = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Bogota' });
 
 // The message typed into WhatsApp (design.md section 4): the date written out, "martes 22 de diciembre"; the hour without a

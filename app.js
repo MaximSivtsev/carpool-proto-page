@@ -407,6 +407,13 @@ function openOutside(appLink, link) {
   return {};
 }
 
+// Inside another app on Android: the address is marked for the inDrive view to hand to the phone, and this page stays.
+// A view that does not know the mark loads wa.me over this page, as before.
+function openHere(link) {
+  location.href = link;
+  return {};
+}
+
 function openConfirm(ride) {
   let chips = L.seatChips(seatsNow(ride));
   let seats = L.preselect(filter.seats, seatsNow(ride));
@@ -438,6 +445,7 @@ function openConfirm(ride) {
     const link = L.waLink(waNumber(ride), text);
     const opened = failOnce() ? null
       : L.inAppIOS(navigator.userAgent, navigator.platform) ? openOutside(L.waAppLink(waNumber(ride), text), link)
+      : L.inAppAndroid(navigator.userAgent) ? openHere(L.outsideLink(link))
       : window.open(link, '_blank');
     failed = !opened;
     if (failed) return paint(); // WhatsApp did not open: no request is recorded
