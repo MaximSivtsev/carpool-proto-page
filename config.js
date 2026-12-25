@@ -8,4 +8,4 @@ export const sheetCsvUrl = (id, tab) => `https://docs.google.com/spreadsheets/d/
 // written by tools/sheet_snapshot.py (not live: re-run the sync after the sheet changes). 'sheet': live from RIDES_SHEET_ID.
 // 'apps_script': live from the script bound to the sheet (apps-script/Code.gs). Never set here: tools/build_apps_script.py
 // rewrites the next line in its copy of this file, and fails if the line is not exactly as below.
-export const RIDES_SOURCE = 'snapshot';
+export const RIDES_SOURCE = 'fixture';
