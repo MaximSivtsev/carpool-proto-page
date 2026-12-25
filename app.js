@@ -1,4 +1,4 @@
-// Draws the Figma flow (work/listing/design.md sections 1 to 4) and handles taps. "Reservar por WhatsApp" opens WhatsApp to the driver.
+// Draws the Figma flow (work/listing/design.md sections 1 to 4) and handles taps. "Enviar solicitud" opens WhatsApp to the driver.
 // Rules live in logic.js, strings in strings.js, icons in icons.js, the event list in events.js.
 // Whether a ride carries the passenger's request is read back from the event list, so the screen and the record cannot differ.
 import * as L from './logic.js';

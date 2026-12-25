@@ -60,7 +60,7 @@ export const STRINGS = {
   'B.seats.label': 'Número de puestos',
   'B.comment.label': 'Comentario',
   'B.comment.placeholder': 'Por ejemplo: llevo una maleta pequeña',
-  'Ba.send': 'Reservar por WhatsApp',
+  'Ba.send': 'Enviar solicitud',
   'B.total.1': '${total} por 1 puesto',
   'B.total': '${total} por {n} puestos',
   'Ba.error': 'No se pudo enviar la solicitud',

@@ -24,7 +24,7 @@
 </head>
 <body>
   <h1>Carpool listing prototype: control panel</h1>
-  <p class="warn">Team only, not part of the passenger page. Rides are made-up fixtures, events stay in this browser's localStorage and are sent nowhere. Two things do leave the browser: ride details loads its map from <code>unpkg.com</code> and <code>tile.openstreetmap.org</code>, and "Reservar por WhatsApp" opens <code>wa.me</code>. The passenger page is the Figma flow of <code>work/listing/design.md</code>; nothing on it is switchable.</p>
+  <p class="warn">Team only, not part of the passenger page. Rides are made-up fixtures, events stay in this browser's localStorage and are sent nowhere. Two things do leave the browser: ride details loads its map from <code>unpkg.com</code> and <code>tile.openstreetmap.org</code>, and "Enviar solicitud" opens <code>wa.me</code>. The passenger page is the Figma flow of <code>work/listing/design.md</code>; nothing on it is switchable.</p>
 
   <div class="cols">
     <section>
@@ -41,12 +41,12 @@
         <fieldset><legend>Changes after the page loaded</legend>
           <label>Seats left now, by ride id: <input type="text" id="seats" placeholder="n03=0,n04=1" size="18"></label>
           <label><input type="checkbox" id="fail"> Block the next WhatsApp open once, as a popup blocker would (red snackbar with "Reintentar", no request recorded)</label>
-          <p>Ride ids are in <code>fixtures/rides.json</code>. <code>n03=0</code>, then "Unirme" or "Reservar por WhatsApp" on that ride: "Sin puestos" (Confirm 10) and <code>closed_ride_tapped</code> with <code>closed_reason: full</code>. <code>n02=1</code> with 2 seats picked, then "Reservar por WhatsApp": the "only 1 seat left" line (Confirm 9).</p>
+          <p>Ride ids are in <code>fixtures/rides.json</code>. <code>n03=0</code>, then "Unirme" or "Enviar solicitud" on that ride: "Sin puestos" (Confirm 10) and <code>closed_ride_tapped</code> with <code>closed_reason: full</code>. <code>n02=1</code> with 2 seats picked, then "Enviar solicitud": the "only 1 seat left" line (Confirm 9).</p>
         </fieldset>
         <fieldset><legend>WhatsApp</legend>
           <label>WhatsApp number to open instead (this browser only): <input type="text" id="wa" inputmode="numeric" autocomplete="off" placeholder="country code and number, digits only" size="30"></label>
           <p id="wastate"></p>
-          <p>"Reservar por WhatsApp" opens <code>wa.me</code> on the ride's driver with the message typed in. Fixture drivers have numbers that do not exist (<code>0000000001</code>…), so WhatsApp opens on nobody. A number set here is used for every ride instead, to try the real hand-off. It is kept only in this browser's localStorage (<code>proto.wa</code>): never in a repo file, an event or the page address. Reset does not clear it; empty the field to remove it. The page never learns the driver's answer, so there is nothing to simulate here.</p>
+          <p>"Enviar solicitud" opens <code>wa.me</code> on the ride's driver with the message typed in. Fixture drivers have numbers that do not exist (<code>0000000001</code>…), so WhatsApp opens on nobody. A number set here is used for every ride instead, to try the real hand-off. It is kept only in this browser's localStorage (<code>proto.wa</code>): never in a repo file, an event or the page address. Reset does not clear it; empty the field to remove it. The page never learns the driver's answer, so there is nothing to simulate here.</p>
         </fieldset>
         <fieldset><legend>Rides source without a scenario (<code>config.js</code>)</legend>
           <p id="source"></p>

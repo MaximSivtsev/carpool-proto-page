@@ -7,7 +7,7 @@ const BOGOTA = -5 * HOUR; // Colombia has no daylight saving
 
 export const DIRECTIONS = ['bog_vil', 'vil_bog'];
 export const DAYS = ['today', 'tomorrow'];
-// One booking mechanic now: "Reservar por WhatsApp" opens WhatsApp to the ride's driver (decisions.md, 22 Dec 2026).
+// One booking mechanic now: "Enviar solicitud" opens WhatsApp to the ride's driver (decisions.md, 22 Dec 2026).
 export const BOOKING_MODE = 'whatsapp_driver';
 export const PAGE_VERSION = 'proto.figma_flow.wa.4';
 export const MAX_CHIPS = 4; // Figma: "max 4 on MVP"
