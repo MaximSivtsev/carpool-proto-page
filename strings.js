@@ -2,8 +2,9 @@
 // Nothing is written here that design.md does not have: an id without a string is shown as [id].
 // Exceptions, provisional until the designer confirms them in design.md: filter.summary.1, the wa.prefill lines,
 // load.error, load.retry, details.back (22 Dec 2026: the designer is adding them to design.md),
-// the nfm.* reasons sheet (Maxim's decisions of 22 and 24 Dec 2026; five reasons, three with a second question; no native check),
-// and booked.* and why2.*, the question after WhatsApp and its reasons (a draft for Maxim's approval, not in design.md).
+// the nfm.* reasons sheet (Maxim's decisions of 22, 24 and 29 Dec 2026; six reasons, four with a second question; no native check),
+// booked.* and why2.*, the question after WhatsApp and its reasons (approved by Maxim on 29 Dec 2026; not in design.md),
+// and other.*, the optional text behind "Otro motivo" on both.
 // {name} marks a value the page fills in (design.md shows a sample value in braces at the same place).
 
 export const STRINGS = {
@@ -69,15 +70,16 @@ export const STRINGS = {
   'B.taken': 'Ahora solo quedan {n} puestos. Revisa el número de puestos',
   'B.comment.phone': 'No escribas tu número de teléfono en los comentarios',
 
-  // Reasons sheet on leaving ride details (decisions.md, 22 Dec 2026). Not in Figma. Provisional.
+  // Reasons sheet on leaving ride details (decisions.md, 22 Dec and 29 Dec 2026). Not in Figma. Provisional: no native check.
   'nfm.title': '¿Por qué no te sirve este viaje?',
   'nfm.close': 'Cerrar',
   'nfm.1': 'El punto de recogida o llegada no me sirve',
   'nfm.2': 'La hora de salida no me sirve',
   'nfm.3': 'El precio no me sirve',
   'nfm.4': 'No confío en este viaje',
-  'nfm.5': 'Otro motivo',
-  // The second question behind three of the reasons. Wording by the session lead: no designer pass, no native check.
+  'nfm.5': 'Solo estoy mirando',
+  'nfm.6': 'Otro motivo',
+  // The second question behind four of the reasons. Wording by the session lead, checked by `designer`: no native check.
   'nfm.more.title.points': '¿Cuál punto no te sirve?',
   'nfm.more.points.1': 'Donde me recoge',
   'nfm.more.points.2': 'Donde me deja',
@@ -86,23 +88,45 @@ export const STRINGS = {
   'nfm.more.time.1': 'Más temprano',
   'nfm.more.time.2': 'Más tarde',
   'nfm.more.time.3': 'Otro día',
+  'nfm.more.title.price': '¿Qué no te sirve del precio?',
+  'nfm.more.price.1': 'Está muy caro',
+  'nfm.more.price.2': 'Encontré algo más barato',
+  'nfm.more.price.3': 'Quería proponer mi precio',
   'nfm.more.title.trust': '¿Qué te preocupa?',
   'nfm.more.trust.1': 'No sé si el viaje se va a hacer',
   'nfm.more.trust.2': 'Mi seguridad',
 
   // "Did you manage to book?" on ride details after WhatsApp, and the reasons behind "No" (call of 22 Dec 2026).
-  // A draft for Maxim's approval: not in Figma. Spanish by `designer`, no native check.
+  // Approved by Maxim, 29 Dec 2026; not in Figma. No native check.
   'booked.q': '¿Pudiste reservar tu puesto?',
-  'booked.yes': 'Sí',
-  'booked.no': 'No',
+  'booked.1': 'Sí',
+  'booked.2': 'No',
+  'booked.3': 'Sigo esperando',
   'booked.done': 'Listo, gracias por avisarnos',
   'why2.title': '¿Por qué no reservaste?',
   'why2.1': 'El conductor no respondió',
   'why2.2': 'Ya no había puestos',
   'why2.3': 'El conductor cambió el precio o la hora',
   'why2.4': 'No acordamos dónde recogerme o dejarme',
-  'why2.5': 'Cambié de opinión',
+  'why2.5': 'Ya no necesito este viaje',
+  'why2.6': 'No confié en el conductor',
+  'why2.7': 'Otro motivo',
+  'why2.more.title.driver_changed_terms': '¿Qué cambió?',
+  'why2.more.driver_changed_terms.1': 'El precio',
+  'why2.more.driver_changed_terms.2': 'La hora',
+  'why2.more.driver_changed_terms.3': 'Los dos',
+  'why2.more.title.no_need': '¿Qué pasó?',
+  'why2.more.no_need.1': 'Ya no voy a viajar',
+  'why2.more.no_need.2': 'Encontré otro transporte',
+  'why2.more.title.driver_distrust': '¿Qué pasó?',
+  'why2.more.driver_distrust.1': 'Me pidió pagar por adelantado',
+  'why2.more.driver_distrust.2': 'Algo no me dio confianza',
   'why2.done': 'Gracias por contarnos',
+  // The optional text behind "Otro motivo" on both reasons sheets (Maxim, 29 Dec 2026). Not in Figma.
+  'other.title': 'Cuéntanos el motivo',
+  'other.placeholder': 'Escribe aquí (opcional)',
+  'other.phone': 'No escribas tu número de teléfono',
+  'other.send': 'Enviar',
 
   // The message typed into WhatsApp for the driver (decisions.md, 22 Dec 2026). Not shown on the page.
   'wa.prefill.1': 'Hola, quiero reservar 1 puesto en tu viaje {origen} → {destino} del {fecha} a las {hora}.',

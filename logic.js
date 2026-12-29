@@ -9,7 +9,7 @@ export const DIRECTIONS = ['bog_vil', 'vil_bog'];
 export const DAYS = ['today', 'tomorrow'];
 // One booking mechanic now: "Enviar solicitud" opens WhatsApp to the ride's driver (decisions.md, 22 Dec 2026).
 export const BOOKING_MODE = 'whatsapp_driver';
-export const PAGE_VERSION = 'proto.figma_flow.wa.4';
+export const PAGE_VERSION = 'proto.figma_flow.wa.5';
 export const MAX_CHIPS = 4; // Figma: "max 4 on MVP"
 
 export const bogotaDate = (ms) => new Date(ms + BOGOTA).toISOString().slice(0, 10);
@@ -97,12 +97,22 @@ export const standingRequest = (events, ride) => [...events].reverse().find((e) 
 // What an opened WhatsApp is recorded as: the first one per ride is the request, a repeat is not a second request (decisions.md, 22 Dec 2026).
 export const requestEvent = (events, ride) => (standingRequest(events, ride) ? 'whatsapp_reopened' : 'seat_requested');
 
-// ---------- "Did you manage to book?" after WhatsApp (call of 22 Dec 2026; a draft, not in Figma)
+// ---------- "Did you manage to book?" after WhatsApp (call of 22 Dec 2026; approved by Maxim, 29 Dec 2026; not in Figma)
 
-// The rows of the sheet behind "No": string why2.1 to why2.5, recorded as these values.
-export const NOT_BOOKED_REASONS = ['driver_no_answer', 'no_seats', 'driver_changed_terms', 'no_point_agreement', 'changed_mind'];
+// The three answers in order: string booked.1 to booked.3. "waiting" is not a final answer: the question stays on the ride's details.
+export const BOOKING_ANSWERS = ['yes', 'no', 'waiting'];
+export const answeredBooking = (answer) => answer === 'yes' || answer === 'no';
 
-// Where a requested ride stands: when WhatsApp was last opened for it, and the answer given since ('yes', 'no' or null).
+// The rows of the sheet behind "No": string why2.1 to why2.7, recorded as these values.
+export const NOT_BOOKED_REASONS = ['driver_no_answer', 'no_seats', 'driver_changed_terms', 'no_point_agreement', 'no_need', 'driver_distrust', 'other'];
+// Three of them ask one more question; its rows are strings why2.more.<reason>.1 and on, recorded as these values.
+export const NOT_BOOKED_DETAILS = {
+  driver_changed_terms: ['price', 'time', 'both'],
+  no_need: ['not_travelling', 'other_transport'],
+  driver_distrust: ['advance_payment', 'no_trust'],
+};
+
+// Where a requested ride stands: when WhatsApp was last opened for it, and the answer given since ('yes', 'no', 'waiting' or null).
 // An answer counts only after the last open: opening WhatsApp again asks again.
 export function bookingState(events, ride) {
   const request = standingRequest(events, ride);
@@ -119,15 +129,31 @@ export function bookingState(events, ride) {
 
 // ---------- "Why doesn't this ride suit you?" sheet (decisions.md, 22 Dec 2026)
 
-// The five rows in order: string nfm.1 to nfm.5, recorded as these values. One tap, one main reason (Maxim, 24 Dec 2026).
-export const REASONS = ['points', 'time', 'price', 'trust', 'other'];
-// Three of them ask one more question after the tap; its rows are strings nfm.more.<reason>.1 and on, recorded as these values.
+// The six rows: string nfm.1 to nfm.6, recorded as these values. One tap, one main reason (Maxim, 24 Dec 2026).
+export const REASONS = ['points', 'time', 'price', 'trust', 'just_looking', 'other'];
+// Four of them ask one more question after the tap; its rows are strings nfm.more.<reason>.1 and on, recorded as these values.
 // The reason is recorded at the first tap, so it stands if the second question is closed unanswered.
 export const REASON_DETAILS = {
   points: ['pickup', 'dropoff', 'both'],
   time: ['earlier', 'later', 'other_day'],
+  price: ['expensive', 'found_cheaper', 'own_price'],
   trust: ['ride_uncertain', 'safety'],
 };
+// The order the rows are drawn in: the first four shuffled, "just looking" and "other" always last (Maxim, 29 Dec 2026).
+// The page draws one order per visit. random: a function returning [0, 1), as Math.random.
+export const REASONS_SHUFFLED = 4;
+export function reasonOrder(random = Math.random) {
+  const head = REASONS.slice(0, REASONS_SHUFFLED);
+  for (let i = head.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [head[i], head[j]] = [head[j], head[i]];
+  }
+  return [...head, ...REASONS.slice(REASONS_SHUFFLED)];
+}
+// The optional text behind "other" on both reasons sheets: trimmed, cut to this length, and never recorded with a phone number in it.
+export const OTHER_TEXT_MAX = 200;
+export const cutOther = (text) => String(text ?? '').trim().slice(0, OTHER_TEXT_MAX);
+export const otherText = (text) => (!cutOther(text) ? 'empty' : hasPhone(cutOther(text)) ? 'phone' : 'send');
 export const REASONS_PER_VISIT = 2;
 
 // Whether leaving a ride's details for the feed opens the sheet. joined: ride ids with "Unirme" tapped in this visit;

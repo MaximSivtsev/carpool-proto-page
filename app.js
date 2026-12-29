@@ -28,6 +28,7 @@ const fullJust = new Set(); // rides that got full under the passenger's tap
 // The reasons sheet, per visit (this page load), in memory only: the details on screen, rides with "Unirme" tapped, rides already asked about.
 let shown = null; // { ride, full }
 const joined = new Set(), asked = new Set();
+const whyOrder = L.reasonOrder(); // one order of the reasons per visit: the sheet shows up to twice, and its rows must not move
 
 // ---------- small helpers
 
@@ -255,16 +256,16 @@ function details(ride) {
     el('div', {}, el('b', {}, ride.driver_label), el('div', {}, t('details.rides', { nota: ride.driver_rating?.toFixed(1), viajes: fmtNumber(ride.driver_rides) })
       .split(' · ').filter((half, i) => [ride.driver_rating, ride.driver_rides][i] != null).join(' · '))));
 
-  // After WhatsApp: the question is a sheet opened by the send (openBooked). Closed unanswered, it stays here as a line
-  // in the place of the "Enviaste una solicitud" strip; answered, the line says which answer was given.
+  // After WhatsApp: the question is a sheet opened by the send (openBooked). Closed unanswered, or answered "still waiting",
+  // it stays here as a line in the place of the "Enviaste una solicitud" strip; answered yes or no, the line says which.
   const booking = request && L.bookingState(events(), ride);
   const requestLine = () => {
     const booked = booking.answer === 'yes';
-    if (booking.answer) return strip(booked ? 'check' : 'wait', t(booked ? 'booked.done' : 'why2.done'));
+    if (L.answeredBooking(booking.answer)) return strip(booked ? 'check' : 'wait', t(booked ? 'booked.done' : 'why2.done'));
     if (asking === id) return sentStrip(); // the question is up as a sheet: not asked twice on one screen
     return el('div', { class: 'ask' }, el('span', {}, t('booked.q')),
-      el('button', { type: 'button', class: 'btn small', onclick: () => answerBooked(ride, 'yes') }, el('b', {}, t('booked.yes'))),
-      el('button', { type: 'button', class: 'btn small', onclick: () => answerBooked(ride, 'no') }, el('b', {}, t('booked.no'))));
+      el('button', { type: 'button', class: 'btn small', onclick: () => answerBooked(ride, 'yes') }, el('b', {}, t('booked.1'))),
+      el('button', { type: 'button', class: 'btn small', onclick: () => answerBooked(ride, 'no') }, el('b', {}, t('booked.2'))));
   };
 
   let blocks, dock;
@@ -497,46 +498,10 @@ function openConfirm(ride) {
   sheet.showModal();
 }
 
-// ---------- reasons sheet (decisions.md, 22 Dec 2026; not in Figma)
+// ---------- reasons sheets (decisions.md, 22 Dec and 29 Dec 2026; not in Figma)
 
-// Opened by route() over the feed when a ride's details were left without "Unirme". One tap records the reason; three of the
-// reasons then ask one more question in the same sheet, and a tap there records the detail. The close icon, the backdrop or Esc
-// close with nothing more recorded.
-function openWhy(ride) {
-  asked.add(ride.ride_id);
-  const props = rideProps(ride, now());
-  const rows = (title, labels, onpick) => fill(sheet,
-    el('section', { class: 'block reasons' },
-      el('div', { class: 'sheethead' },
-        el('h2', { tabindex: '-1', style: 'outline: none' }, title),
-        el('button', { type: 'button', 'aria-label': t('nfm.close'), onclick: () => sheet.close() }, icon('close'))),
-      labels.map((label, i) => el('button', { type: 'button', class: 'field row', onclick: () => onpick(i) }, label))));
-  const more = (reason) => {
-    const details = L.REASON_DETAILS[reason];
-    const label = (n) => { const id = ['nfm.more', reason, n].join('.'); return t(id); }; // the ids are checked by name in logic.test.mjs
-    const drawn = Date.now();
-    rows(t('nfm.more.title.' + reason), details.map((_, i) => label(i + 1)), (i) => {
-      if (Date.now() - drawn < 400) return; // the second tap of a double tap on the reason lands on a row drawn under the finger
-      track('not_for_me_detailed', { ...props, reasons: [reason], detail: details[i] });
-      sheet.close();
-    });
-    sheet.querySelector('h2').focus(); // the tapped row is gone: focus stays in the sheet and the new question is read out
-  };
-  rows(t('nfm.title'), L.REASONS.map((_, i) => t('nfm.' + (i + 1))), (i) => {
-    const reason = L.REASONS[i];
-    track('not_for_me_submitted', { ...props, reasons: [reason] });
-    if (L.REASON_DETAILS[reason]) more(reason); else sheet.close();
-  });
-  sheet.showModal();
-  track('not_for_me_opened', props);
-}
-
-// ---------- "Did you manage to book?" after WhatsApp and "Why didn't you book?" behind its "No" (a draft, not in Figma)
-
-// departure_time: with ride_id, what tells this ride from one that reuses its id on another day.
-const bookingProps = (ride) => ({ ...rideProps(ride, now()), departure_time: new Date(ride.departs_at).toISOString() });
-// A sheet of rows in the shape of the reasons sheet. Taps in its first 400 ms are ignored: the second tap of a double tap
-// on the button that opened it would land on a row drawn under the finger.
+// A sheet of rows. Taps in its first 400 ms are ignored: the second tap of a double tap on whatever opened it
+// would land on a row drawn under the finger.
 function rowsSheet(title, labels, onpick) {
   const drawn = Date.now();
   fill(sheet,
@@ -546,8 +511,64 @@ function rowsSheet(title, labels, onpick) {
         el('button', { type: 'button', 'aria-label': t('nfm.close'), onclick: () => sheet.close() }, icon('close'))),
       labels.map((label, i) => el('button', { type: 'button', class: 'field row', onclick: () => { if (Date.now() - drawn >= 400) onpick(i); } }, label))));
   if (!sheet.open) sheet.showModal();
+  sheet.querySelector('h2').focus(); // the tapped row is gone: focus stays in the sheet and the new question is read out
+}
+
+// The optional text behind "Otro motivo". An empty send closes with nothing more recorded; a phone number is not taken.
+// "Enviar" ignores its first 400 ms, as the rows do: the second tap of a double tap on "Otro motivo" lands on it.
+function otherSheet(onsend) {
+  const drawn = Date.now();
+  const text = el('textarea', { maxlength: String(L.OTHER_TEXT_MAX), placeholder: t('other.placeholder'), 'aria-label': t('other.title') });
+  const phoneError = el('p', { class: 'note error', role: 'alert', hidden: true }, icon('alert', 16), t('other.phone'));
+  const blocked = (on) => { phoneError.hidden = !on; text.classList.toggle('error', on); };
+  text.addEventListener('input', () => blocked(false));
+  const send = () => {
+    if (Date.now() - drawn < 400) return;
+    const check = L.otherText(text.value);
+    if (check === 'phone') return blocked(true);
+    if (check === 'send') onsend(L.cutOther(text.value));
+    sheet.close();
+  };
+  fill(sheet,
+    el('section', { class: 'block reasons' },
+      el('div', { class: 'sheethead' },
+        el('h2', { tabindex: '-1', style: 'outline: none' }, t('other.title')),
+        el('button', { type: 'button', 'aria-label': t('nfm.close'), onclick: () => sheet.close() }, icon('close'))),
+      text,
+      phoneError,
+      el('div', { class: 'send' }, button('primary', t('other.send'), null, { onclick: send }))));
   sheet.querySelector('h2').focus();
 }
+
+// Both reasons sheets. One tap records the reason, with the place of its row: `<name>_submitted`. A reason with details then
+// asks one more question (`<name>_detailed`); "other" offers an optional text (`<name>_commented`). The close icon, the backdrop
+// or Esc close at any step with nothing more recorded. ids: the strings' prefix, numbered by the reason's place in `all`.
+function askReasons({ name, ids, order, all, details, props }) {
+  rowsSheet(t(`${ids}.title`), order.map((reason) => t(`${ids}.${all.indexOf(reason) + 1}`)), (i) => {
+    const reason = order[i];
+    track(name + '_submitted', { ...props, reasons: [reason], position: i + 1 });
+    const more = details[reason];
+    if (more) rowsSheet(t(`${ids}.more.title.${reason}`), more.map((_, n) => t(`${ids}.more.${reason}.${n + 1}`)), (n) => {
+      track(name + '_detailed', { ...props, reasons: [reason], detail: more[n] });
+      sheet.close();
+    });
+    else if (reason === 'other') otherSheet((comment) => track(name + '_commented', { ...props, reasons: [reason], comment }));
+    else sheet.close();
+  });
+}
+
+// Opened by route() over the feed when a ride's details were left without "Unirme".
+function openWhy(ride) {
+  asked.add(ride.ride_id);
+  const props = rideProps(ride, now());
+  askReasons({ name: 'not_for_me', ids: 'nfm', order: whyOrder, all: L.REASONS, details: L.REASON_DETAILS, props });
+  track('not_for_me_opened', props);
+}
+
+// ---------- "Did you manage to book?" after WhatsApp and "Why didn't you book?" behind its "No" (not in Figma)
+
+// departure_time: with ride_id, what tells this ride from one that reuses its id on another day.
+const bookingProps = (ride) => ({ ...rideProps(ride, now()), departure_time: new Date(ride.departs_at).toISOString() });
 const redraw = (ride) => { if (screen === 'viaje=' + ride.ride_id) details(ride); };
 
 // Opened by the send, right after WhatsApp. Closing it without a tap records no answer: the question stays on the ride's details.
@@ -566,22 +587,20 @@ function openBooked(ride) {
   if (!state) return sheet.close(); // the request was not recorded: nothing to ask about, and the confirm sheet must not stay up
   // Recorded once per WhatsApp open: an unanswered question is told from one never seen.
   if (!state.shown) track('booking_question_shown', bookingProps(ride));
-  rowsSheet(t('booked.q'), [t('booked.yes'), t('booked.no')], (i) => answerBooked(ride, i ? 'no' : 'yes'));
+  rowsSheet(t('booked.q'), L.BOOKING_ANSWERS.map((_, i) => t('booked.' + (i + 1))), (i) => answerBooked(ride, L.BOOKING_ANSWERS[i]));
 }
 
+// "Still waiting" is recorded and closes the sheet: the question stays on the ride's details for the answer that comes later.
 function answerBooked(ride, value) {
   track('booking_answered', { ...bookingProps(ride), answer: value });
   redraw(ride);
-  if (value === 'no') openWhyNot(ride); else sheet.close();
+  if (value === 'no') openWhyNot(ride); else sheet.close(); // closing a sheet that asked redraws the details once more
 }
 
 // Closing it without a tap leaves the "No" recorded and no reason.
 function openWhyNot(ride) {
   const props = bookingProps(ride);
-  rowsSheet(t('why2.title'), L.NOT_BOOKED_REASONS.map((_, i) => t('why2.' + (i + 1))), (i) => {
-    track('not_booked_submitted', { ...props, reasons: [L.NOT_BOOKED_REASONS[i]] });
-    sheet.close();
-  });
+  askReasons({ name: 'not_booked', ids: 'why2', order: L.NOT_BOOKED_REASONS, all: L.NOT_BOOKED_REASONS, details: L.NOT_BOOKED_DETAILS, props });
   track('not_booked_opened', props);
 }
 
