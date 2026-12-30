@@ -274,6 +274,8 @@ function details(ride) {
       request && requestLine(),
       el('section', { class: 'block' }, ride.seats_left > 0 && chip('person', seatsLabel(ride.seats_left)), el('h2', {}, when), points(ride, ['seat', 'flag'])),
       el('section', { class: 'block' }, driver(), ride.comment && el('p', { class: 'bubble' }, ride.comment)),
+      // The car block of Figma's Pending screen (4827:84353), moved here without its picture (Maxim, 30 Dec 2026).
+      ride.car && el('section', { class: 'block' }, ride.car),
       // Figma has a "Passengers" block here; removed (Maxim, 22 Dec 2026): the test does not track who joined.
     ];
     // "Unirme" stays after a request, so WhatsApp can be opened again (decisions.md, 22 Dec 2026); it goes only when the ride cannot be booked.
